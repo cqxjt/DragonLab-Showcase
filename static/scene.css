@@ -1,0 +1,176 @@
+/* The lake stays mounted behind the pixel canvas. A result can never crossfade into
+   the next discussion, since the characters and text change in a single render. */
+.scene{background:#101b36 url("lake.svg") center top / cover no-repeat}
+.scene #world{opacity:0;transition:opacity .26s ease-out}
+.scene[data-scene=settlement] #world{opacity:1}
+.scene[data-layout=full][data-scene=lake]{background-position:21% 0;background-size:148% auto}
+.scene[data-layout=portrait]:before{display:none}
+#stage{position:absolute;inset:0;overflow:clip}
+
+/* The original two close-ups use a shared, square camera. The fish portrait has
+   more body below its face, so its source is framed differently inside the square. */
+[data-layout=portrait] #stage:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(0deg,#0c1428 0%,#0d162b 18.5%,#0d162bbb 22%,transparent 36%),
+             linear-gradient(90deg,#090f2815,transparent 36%,transparent 64%,#090f2815)
+}
+/* Each hand can reach the centre of the stage without entering the other half. */
+[data-layout=portrait] .player{--edge:3.4cqw;--accent:#8bf2d7;width:50%;overflow:clip}
+[data-layout=portrait] .player.b{--accent:#cabbff;left:50%}
+[data-layout=portrait] #stage .figure{
+  width:39.4cqw;height:39.4cqw;left:23.5cqw;top:6.6%;bottom:auto;
+  border-radius:35%;mask-image:none;user-select:none
+}
+[data-layout=portrait] #stage .b .figure{left:26.5cqw}
+[data-layout=portrait] .figure:before{display:none}
+[data-layout=portrait] .figure .mascot{position:absolute;top:0;left:0;pointer-events:none}
+[data-layout=portrait] .figure.visual .mascot{width:142%;height:auto;top:10%;left:-5%}
+[data-layout=portrait] .figure.visual .mascot.flipped{left:auto;right:-5%}
+[data-layout=portrait] .figure:is(:hover,:focus-visible) :is(.mascot,.motion){
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 30%,transparent))
+}
+
+/* Turn, balances and phase are one block above the horizon. */
+[data-layout=portrait] .round{
+  top:21.5%;z-index:4;pointer-events:none;color:#fff6e1;font-size:clamp(11px,1.46cqw,17px);letter-spacing:.1em;
+  text-shadow:0 1px 5px #101631,0 1px 12px #141632
+}
+[data-layout=portrait] .round b{font:inherit;font-weight:700;color:inherit}
+.tally{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1cqw;margin:.28cqw 0 .68cqw;
+  color:#fff1c5;font:400 min(4.6cqw,57px)/1.16 Georgia,serif;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
+.tally>span:nth-child(2){font-size:.8em}
+[data-layout=portrait] #stage .score{font:inherit;text-shadow:inherit;transform:none;display:block}
+.tally .score:first-child{text-align:right}
+.tally .score:last-child{text-align:left}
+[data-layout=portrait] .mode{margin:0;color:#fff5cf;font-size:clamp(11px,1.32cqw,16px);gap:.55em;letter-spacing:.05em}
+[data-layout=portrait] .mode.live{color:#cbffed}
+[data-layout=portrait] .mode span+span:before{content:"·";margin-right:.55em}
+[data-layout=portrait] .mode:before{display:none}
+[data-scene=settlement] .tally{font:700 min(4.05cqw,54px)/1.25 Consolas,monospace;color:#fff;
+  text-shadow:0 .34cqw 0 #101b42,0 .4cqw .8cqw #101b42}
+.settlement-mark{position:absolute;top:10.7%;left:50%;z-index:4;translate:-50% -50%;display:flex;align-items:center;gap:1cqw}
+.settlement-mark .coin{width:3.75cqw;height:3.75cqw;filter:drop-shadow(0 .25cqw 0 #111b40) drop-shadow(0 0 .85cqw #fbb85470)}
+.settlement-mark:before,.settlement-mark:after{
+  content:"";width:3.5cqw;height:1.6cqw;background:linear-gradient(#ffeca0,#e7983d);
+  clip-path:polygon(0 0,100% 0,100% 100%,65% 100%,65% 75%,43% 75%,43% 50%,20% 50%,20% 25%,0 25%)
+}
+.settlement-mark:after{scale:-1 1}
+#stage:has(#event-cue) .settlement-mark:not(:has(.duet-action)){visibility:hidden}
+[data-layout=portrait] .motion-entry{top:60%;font-size:clamp(11px,1.32cqw,15px)}
+[data-layout=portrait] .trust-meter{top:86%;width:19cqw;min-width:0;z-index:2;
+  border-color:#acbdeb40;background:#17243ab3}
+[data-layout=portrait] #event-cue{z-index:3}
+[data-layout=portrait] #event-cue canvas{mask-image:radial-gradient(ellipse 15% 18% at 50% 33%,#0002 50%,black)}
+[data-layout=portrait] #event-cue>div{top:10.8%}
+[data-layout=portrait] #event-cue b{font-size:clamp(13px,2.7cqw,31px)}
+
+/* Public lines and outcomes share the same baseline. Full messages also stay in the log. */
+[data-layout=portrait] #stage .person,[data-layout=portrait] #stage .action{
+  z-index:2;position:absolute;left:var(--edge);width:36cqw;margin:0;
+  transform:none;justify-content:flex-start;flex-wrap:nowrap;line-height:1.4;text-align:left
+}
+[data-layout=portrait] #stage .b :is(.person,.action){left:auto;right:var(--edge);justify-content:flex-end;text-align:right}
+[data-layout=portrait] #stage .person{
+  bottom:15.5%;font-size:clamp(15px,2.37cqw,27px);letter-spacing:.04em;gap:.85cqw;text-shadow:0 2px 6px #06142b
+}
+[data-layout=portrait] .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+[data-layout=portrait] .model{font:600 clamp(11px,1.4cqw,17px) "Segoe UI",sans-serif;letter-spacing:.02em}
+[data-layout=portrait] .person .badge{
+  font-size:clamp(10px,1.3cqw,15px);letter-spacing:.01em;padding:1px .45em;max-width:13cqw;min-width:0
+}
+[data-layout=portrait] .person .qualification{font-size:clamp(10px,1.32cqw,16px);flex:none}
+[data-layout=portrait] #stage .action{
+  top:85.7%;height:auto;min-height:0;min-width:0;border:0;border-radius:0;background:none;
+  font-weight:500;font-size:clamp(12px,1.64cqw,19px);letter-spacing:.02em;color:#edf6ff;gap:.55em
+}
+.speech{white-space:normal;overflow-wrap:anywhere;text-overflow:ellipsis;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-layout=portrait] #stage .action:has(.verdict){font-weight:700;font-size:clamp(13px,2.02cqw,24px)}
+[data-layout=portrait] #stage .action.C{color:#7effd7}
+[data-layout=portrait] #stage .action.D{color:#ffa0af}
+[data-layout=portrait] .action .change{font:700 1em Consolas,monospace}
+[data-layout=portrait] .action .verdict{padding-left:.66em;margin-left:.1em}
+[data-layout=portrait] .action svg{width:1.1em;height:1.1em}
+
+@media(min-width:551px) and (max-width:700px){
+  .scene[data-layout=portrait]{aspect-ratio:1.92}
+}
+@media(max-width:550px){
+  .scene[data-layout=portrait]{aspect-ratio:1.45}
+}
+@container (max-width:610px){
+  [data-layout=portrait] .player{--edge:2.5cqw}
+  [data-layout=portrait] #stage .person,[data-layout=portrait] #stage .action{width:35cqw}
+  [data-layout=portrait] #stage .person{bottom:16%}
+  [data-layout=portrait] #stage .person .badge:not(.has-profile){display:none}
+  [data-layout=portrait] #stage .person:has(.has-profile) .model{display:none}
+  [data-layout=portrait] .trust-meter{width:21cqw;font-size:clamp(10px,2.1cqw,12px);padding:4px 3px}
+  [data-layout=portrait] .mode{font-size:10px;gap:.25em;letter-spacing:0}
+  [data-layout=portrait] .mode span+span:before{margin-right:.25em}
+  [data-layout=portrait] #stage .action{top:85%}
+}
+@container (max-width:515px){
+  [data-layout=portrait] #stage:before{background:linear-gradient(0deg,#0b1326 5%,#0c152b 35%,#0c152bc9 39%,transparent 50%)}
+  [data-layout=portrait] #stage .figure{width:42cqw;height:42cqw;left:21.2cqw;top:5%}
+  [data-layout=portrait] #stage .b .figure{left:28.8cqw}
+  [data-layout=portrait] .round{top:20%;letter-spacing:.01em;font-size:clamp(9px,2.45cqw,12px)}
+  [data-layout=portrait] .tally{font-size:4.6cqw;margin:.45cqw 0 .9cqw;line-height:1.25}
+  [data-layout=portrait] .mode{flex-direction:column;gap:0;line-height:1.4;font-size:clamp(9px,2.36cqw,11px)}
+  [data-layout=portrait] .mode span+span:before{display:none}
+  [data-layout=portrait] .motion-entry{top:51%;padding:4px 7px;font-size:10px;gap:3px}
+  [data-layout=portrait] .motion-entry svg{width:10px;height:10px}
+  [data-layout=portrait] .trust-meter{top:72%;width:23cqw;gap:.16em;font-size:clamp(10px,2.45cqw,12px)}
+  [data-layout=portrait] .trust-meter .trust-value{font-size:1em}
+  [data-layout=portrait] #stage .person{bottom:23.6%;font-size:clamp(13px,3.65cqw,17px);gap:1.3cqw}
+  [data-layout=portrait] #stage .person .model{font-size:10px}
+  [data-layout=portrait] #stage .person .qualification{font-size:9px;padding:0 .4em}
+  [data-layout=portrait] #stage .action{top:80%;font-size:clamp(11px,2.95cqw,13px);letter-spacing:0}
+  [data-layout=portrait] #stage .action:has(.verdict){font-size:clamp(11px,3.1cqw,14px);gap:.34em}
+  [data-layout=portrait] .action .verdict{padding-left:.35em;margin-left:0}
+  [data-layout=portrait] .action .verdict small{font-size:.86em}
+  [data-layout=portrait] .action svg{display:none}
+  [data-layout=portrait] .speech{line-height:1.48}
+  [data-layout=portrait] .settlement-mark .coin{width:5.6cqw;height:5.6cqw}
+  [data-layout=portrait] #event-cue>div{top:10%}
+  [data-layout=portrait] #event-cue b{font-size:clamp(11px,3.25cqw,14px)}
+  [data-layout=portrait] #event-cue small{display:block;width:max-content;margin:1px auto;font-size:9px;line-height:1.2}
+}
+@container (max-width:385px){
+  [data-layout=portrait] #stage .person:has(.qualification) .model{display:none}
+}
+
+/* Shared stage effects never intercept clicks on the performers. */
+[data-layout=portrait] .exchange{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;image-rendering:auto
+}
+.duet-action{
+  min-height:31px;white-space:nowrap;gap:.38em;padding:.42em .96em;line-height:1.3;letter-spacing:.06em;
+  font-size:clamp(12px,1.65cqw,16px);font-weight:650;color:#ffecb7;
+  border:1px solid #ffdc8994;background:linear-gradient(#443757,#292943);border-radius:20px;
+  box-shadow:0 0 18px #ffcd6824,inset 0 1px 0 #fffffc20
+}
+.duet-action svg{width:1em;height:1em}
+.duet-action:hover,.duet-action:focus-visible{color:white;border-color:#fff0b2;background:#645076;box-shadow:0 0 18px #ffe4a153}
+.duet-action:active{translate:0 1px}
+/* Keep the interaction target in place, including during a short 4× reveal. */
+#stage:has(.duet-action) #event-cue>div{
+  left:auto;right:2.5cqw;top:4.7%;translate:none;text-align:right;transform-origin:85% 20%;max-width:30%
+}
+#stage:has(.duet-action) #event-cue b{
+  display:inline-block;font-size:clamp(11px,2cqw,21px);border:1px solid color-mix(in srgb,var(--flash) 42%,transparent);
+  padding:.23em .75em;border-radius:.55em;background:#0d1830eb
+}
+#stage:has(.duet-action) #event-cue small{display:block;width:fit-content;margin:3px 0 0 auto}
+#stage[data-beat] .motion-entry:not(:focus-visible){opacity:0;pointer-events:none}
+#stage[data-beat] #event-cue canvas{display:none}
+#stage .motion-entry{transition:opacity .17s}
+#stage .round{transition:translate .16s,scale .18s}
+#stage[data-beat] .mode{opacity:0}
+#stage[data-beat=contact]:is([data-duet="five"],[data-duet="sigh"],[data-duet="awkward"]) .round{scale:.85}
+#stage .mode{transition:opacity .17s}
+@container(max-width:515px){
+  #stage .duet-action{font-size:clamp(10px,2.9cqw,13px);min-height:25px;padding:.35em .63em}
+  #stage:has(.duet-action) #event-cue b{padding:.2em .42em}
+  #stage .settlement-mark:before,#stage .settlement-mark:after{display:none}
+  #stage[data-beat] .round{translate:0 -1.35cqw}
+}

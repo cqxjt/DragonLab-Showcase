@@ -1,0 +1,36 @@
+#materials-shell {
+  position:fixed; inset:0; width:100%; height:100dvh;
+  margin:0; padding:0; max-height:none; max-width:none; border:none;
+  border-radius:0; overflow:hidden; background:#0d121b; color-scheme:dark;
+}
+#materials-shell iframe {display:block; width:100%; height:100%; border:none}
+body:has(#materials-shell[open]) {overflow:hidden}
+#wardrobe [data-open-materials] {
+  padding:7px 12px; margin-left:auto; margin-right:10px; flex-shrink:0;
+  border:1px solid #32605c; background:#173835; color:#83efd2;
+  border-radius:10px; font-size:13px; gap:6px; white-space:nowrap;
+}
+#wardrobe [data-open-materials]:hover {background:#24504b}
+@media(min-width:701px) {
+  .top:has(#open-materials) {gap:clamp(12px,2.7vw,46px)}
+  .top nav:has(#open-materials) {gap:clamp(12px,1.7vw,27px)}
+}
+@media(min-width:701px) and (max-width:1260px) {
+  .top:has(#open-materials) {gap:12px}
+  .top nav:has(#open-materials) {gap:13px}
+  .top nav:has(#open-materials) button {font-size:13px; gap:5px}
+}
+@media(max-width:1110px) {
+  .top:has(#open-materials) .brand small, .top nav:has(#open-materials) svg {display:none}
+}
+@media(max-width:850px) {
+  .top nav:has(#open-materials) {gap:9px}
+  .top:has(#open-materials) .brand strong {display:none}
+}
+@media(max-width:700px) {
+  .top:has(#open-materials) .brand strong {display:inline}
+  .top nav:has(#open-materials) {gap:4px; justify-content:space-between}
+  .top nav:has(#open-materials) button {font-size:clamp(11px,3.4vw,14px);padding:0}
+  #wardrobe [data-open-materials] {padding:6px 8px;margin-right:6px;font-size:12px}
+  #wardrobe [data-open-materials] svg {display:none}
+}

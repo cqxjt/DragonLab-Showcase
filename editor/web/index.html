@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龙巢 · 素材工作台</title>
+<link rel="icon" href="nest.svg">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header><div class="top shell">
+ <div class="logo"><button type="button" id="back" title="返回实验台" aria-label="返回实验台">‹</button><svg viewBox="0 0 34 34" fill="none"><path d="m3 15 14 7 14-7v7l-14 8-14-8z" fill="#38aa99"/><path d="M3 12 17 4l14 8-14 8z" fill="#9ff0d6"/><path d="M17 7v9m-5-4h10" stroke="#133734" stroke-width="2.2" stroke-linecap="round"/></svg>龙巢<span>素材工作台</span></div>
+ <nav id="places" aria-label="素材位置">
+  <button id="pending" aria-pressed="true">待挑选 <b>–</b></button>
+  <button id="owned" aria-pressed="false">我的素材 <b>–</b></button>
+ </nav>
+ <div class="controls"><small id="save"><i></i> 正在读取</small><button id="undo" title="撤销上一步 (Ctrl+Z)" disabled><b>↶</b> 撤销</button><button id="task">创作任务 <b>0</b></button><button id="finish" class="primary">查看入选 0　→</button></div>
+</div></header>
+<main class="shell">
+<section id="library">
+ <div class="heading"><div><h1>挑选素材</h1><p id="sub">点图保留，再点取消。点标题只预览，确认后才入库。</p></div>
+ <div class="tools"><button id="add" title="添加本机图片或导入清单">＋ 添加素材</button><section class="progress"><div><span>已筛选</span><b id="progress">0 / –</b></div><div id="bar"><i></i><em></em></div></section></div></div>
+ <div class="searchline">
+  <nav id="states"></nav>
+  <label class="search"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input type="search" id="search" placeholder="搜角色、服装、特征…" aria-label="搜索素材"><kbd>/</kbd></label>
+ </div>
+ <div class="filters" id="filters"></div>
+ <div class="summary">
+  <span id="count"></span><button class="plain" id="reset">清空筛选</button>
+  <div class="grow"></div><button id="batch" class="plain">批量操作</button><span class="line"></span>
+  <button id="dense" title="切换缩略图大小" aria-label="切换缩略图大小"><svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg></button>
+ </div>
+ <div id="gallery" aria-label="候选素材"></div>
+</section>
+<aside id="detail" aria-label="大图筛选"></aside>
+</main>
+<dialog id="light" aria-label="大图查看"></dialog>
+<dialog id="multi" aria-label="批量操作"></dialog>
+<dialog id="creator" aria-label="创作任务"></dialog>
+<dialog id="records" aria-label="任务记录"></dialog>
+<dialog id="importer" aria-label="添加素材"></dialog>
+<dialog id="conflict" aria-label="草稿冲突"></dialog>
+<dialog id="collect" aria-label="入选清单"></dialog>
+<div id="info" role="status" hidden></div>
+<script src="studio.js"></script>
+<script src="tasks.js"></script>
+<script src="imports.js"></script>
+<script src="controls.js"></script>
+</body></html>

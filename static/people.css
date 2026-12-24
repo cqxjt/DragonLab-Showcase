@@ -1,0 +1,293 @@
+/* Shared entry points and portraits */
+.top{gap:clamp(16px,2.7vw,55px)}
+nav{gap:clamp(14px,1.7vw,28px)}
+nav button{font-size:14px;gap:6px}
+.card-tag{gap:4px;color:#adbed4;border-radius:30px;font-size:11px;border:1px solid #3a4962;padding:1px 9px;line-height:1.5;letter-spacing:0}
+.card-tag svg,.illustration-link svg,.revert svg{width:14px;height:14px}
+.card-tag.enabled,.card-tag:hover{border-color:#387467;color:#90efd7;background:#173832}
+#persona-setup{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#0d1726;border:1px solid #314059;border-radius:10px;color:#c4d2e6;font-size:13px;margin:12px 0}
+#persona-setup.chosen{background:#153834;color:#bcf6e6;border-color:#32685d}
+#persona-setup button{color:var(--green);margin-left:auto;gap:4px;font-weight:600;min-height:26px}
+#persona-setup button svg{width:14px}
+.note-head small.card-trace{color:#83e7d2;white-space:normal}
+.character-view figcaption button{margin-left:18px;font-size:13px}
+.portrait.arena img{inset:0;width:100%;height:100%;object-fit:cover}
+.portrait.jade img{inset:0;width:100%;height:100%;object-fit:contain}
+.portrait.local img{inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.portrait.visual img{width:162%;left:-28%;top:-7%}
+.portrait.visual.thinking img{width:317%;left:-27%;top:-9%}
+.figure.actor:not(.classic){height:51%;bottom:23%}
+.actor.wide>img,.large-look img.wide,.model-card img.wide{object-fit:cover;object-position:center}
+.actor:is(.visual,.jade){mask-image:linear-gradient(black 81%,#0009 90%,transparent 96%)}
+/* Card editor and wardrobe */
+#profiles,#wardrobe{
+  --edge:#303f59;--paper:#111b2c;--ink:#c4d2e8;
+  padding:0;width:min(1040px,96vw);max-width:96vw;max-height:min(96vh,96dvh);
+  border-color:#3c5067;border-radius:21px;background:linear-gradient(116deg,#132234,#101829 60%,#181c34);
+  overscroll-behavior:contain;scrollbar-color:#42536c transparent
+}
+#profiles[open],#wardrobe[open]{display:flex;flex-direction:column;overflow:hidden}
+#profiles [hidden],#wardrobe [hidden]{display:none}
+#profiles :is(button,textarea,input):focus-visible,#wardrobe button:focus-visible{outline:2px solid #f0d492;outline-offset:2px}
+.editor-title,.editor-bottom,.editor-actions,.personality-mode,.card-term,.editor-title h2,.editor-privacy,.identity-row,.trait>span,.trait output,.card-tabs,.look-tabs{display:flex;align-items:center}
+.editor-title,.editor-bottom{justify-content:space-between;gap:16px;flex:none}
+.editor-title{padding:20px 26px 17px;border-bottom:1px solid #a4c6ed1c}
+.editor-title h2{font-size:22px;gap:10px;letter-spacing:.08em}
+.editor-title h2 svg{width:23px;height:23px;color:var(--green)}
+.editor-title small{font-size:12px;margin-top:4px}
+.editor-close{border-radius:50%;width:34px;height:34px;flex:none;background:#8daad10c;border:1px solid #a7c1f625}
+.editor-close:hover{background:#3c4b63}
+.personality-mode,.card-term{border:1px solid #324056;background:#0b1322;padding:3px;gap:4px;border-radius:10px}
+.personality-mode{margin-left:auto}
+.personality-mode button,.card-term button{padding:8px 16px;border-radius:7px;font-size:13px;color:#a7bbd4}
+.personality-mode button[aria-pressed=true],.card-term button[aria-pressed=true]{color:#e6efff;background:#2a3a53;box-shadow:0 2px 4px #03091149,inset 0 1px 0 #fff1}
+.personality-mode [data-card=on][aria-pressed=true]{color:#94ffe1;background:#19473f}
+.personality-mode button:hover,.card-term button:hover,.revert:hover{color:white}
+.editor-content,.wardrobe-grid{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0}
+.editor-content{padding:13px 24px 15px}
+.editor-info{font-size:13px;color:#bfcee3;line-height:1.65;padding:0 0 13px}
+.card-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card-tabs{display:none}
+.persona-card,#wardrobe{--accent:#73efd0;--light:#cffff1;--tint:#204f49;--shadow:#145452;--base:#112833}
+.persona-card.side-1,#wardrobe[data-seat=whale]{--accent:#baadff;--light:#e4e0ff;--tint:#41396e;--shadow:#493980;--base:#202444}
+.persona-card{border-radius:17px;background:#141f32;border:1px solid #36465f;overflow:hidden;box-shadow:0 6px 18px #02091226;min-width:0}
+.persona-card.card-on{border-color:color-mix(in srgb,var(--accent) 50%,#1f3442)}
+.persona-hero,.large-look{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 67% 45%,color-mix(in srgb,var(--accent) 39%,var(--shadow)),transparent 51%),linear-gradient(125deg,var(--base),var(--shadow))}
+.persona-hero{height:clamp(142px,18.6vh,192px);display:flex;align-items:center;border-bottom:1px solid #ffffff1c}
+.persona-hero:before,.large-look:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 34% 40%,#fff9 .7px,transparent 1.4px) 0 0/71px 47px,radial-gradient(circle at 64% 58%,var(--light) 1px,transparent 1.7px) 0 0/139px 89px;opacity:.48}
+.card-orbit,.look-orbit{width:61%;aspect-ratio:1;border-radius:50%;left:38%;top:70%;transform:translateY(-50%) rotate(-18deg);position:absolute;z-index:-1;border:1px solid #fff4;box-shadow:0 0 0 9px #ffffff0b,inset 0 0 0 16px #FFFFFF08}
+.card-orbit:before,.look-orbit:before,.card-orbit:after,.look-orbit:after{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed #ffffff42}
+.card-orbit:after,.look-orbit:after{inset:28% -23%;border:1px solid #fff4}
+.persona-info{position:relative;padding-left:5.6%;pointer-events:none;text-shadow:0 2px 8px #061723}
+.persona-info small{font:600 13px 'Segoe UI','Microsoft YaHei',sans-serif;letter-spacing:.04em;color:var(--light)}
+.persona-info small b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:5px;font:700 13px/1 'Segoe UI';margin-right:4px;color:var(--base);background:var(--accent);text-shadow:none}
+.persona-info h3{font-size:clamp(22px,2.25vw,31px);font-weight:700;letter-spacing:.09em;margin:8px 0 13px;line-height:1.3;overflow-wrap:anywhere;max-width:8em}
+.illustration-link{font-size:12px;border-radius:20px;color:var(--light);border:1px solid #ffffff42;background:#0e1b3080;gap:5px;padding:5px 12px;pointer-events:auto}
+.illustration-link:hover,.persona-switch:hover{background:#1a3049}
+.hero-art{position:absolute;inset:0 0 0 38%;overflow:hidden;pointer-events:none}
+.card-illustration{display:block;height:157%;top:1%;position:absolute;left:50%;translate:-50%;filter:drop-shadow(0 5px 12px #09122544)}
+.card-illustration.toward-left.classic{left:42%;scale:-1 1;height:154%}
+.card-illustration.toward-right.classic{height:165%;left:53%}
+.card-illustration.visual{height:214%;top:2%}
+.card-illustration.jade{height:110%;top:2%}
+.card-illustration.arena{height:148%;top:-27%}
+.card-illustration.local{height:100%;max-width:100%;object-fit:contain}
+.persona-switch{position:absolute;right:14px;top:13px;font-size:11px;padding:5px 8px 5px 10px;border-radius:30px;background:#091626df;border:1px solid #ffffff32;color:#d8e0ee;gap:7px}
+.persona-switch i{display:block;width:26px;padding:2px;border-radius:11px;background:#43526a}
+.persona-switch i:before{content:"";display:block;border-radius:50%;width:11px;height:11px;background:white;transition:transform .14s}
+.card-on .persona-switch{color:var(--light)}
+.card-on .persona-switch i{background:var(--accent)}
+.card-on .persona-switch i:before{transform:translateX(11px);background:var(--base)}
+
+.card-edit{padding:16px 20px 18px}
+.preset-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:16px}
+.preset-options button{font-size:13px;gap:6px;color:#b7c6da;border:1px solid #344359;border-radius:8px;height:36px;background:#1a273b}
+.preset-options svg,.trait svg{width:15px;height:15px}
+.preset-options button:hover{color:var(--light);border-color:var(--accent)}
+.preset-options [aria-pressed=true]{background:color-mix(in srgb,var(--tint) 64%,#0f1a2b);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,#1a273b)}
+.card-edit label{font-size:13px;font-weight:600;color:#d3deee;margin:0}
+.identity-row{gap:12px}
+.identity-row label{width:34px;flex:none}
+.identity-row input,.card-bio textarea{height:36px;border-radius:8px;padding:7px 10px;color:#e8efff;background:#0d1727;border:1px solid #324159}
+.identity-row input{flex:1;min-width:0}
+.revert{font-size:12px;gap:4px;padding:6px 0 6px 5px}
+.card-bio{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;margin-top:12px}
+.card-bio textarea{resize:vertical;min-height:64px;height:76px;max-height:160px;grid-column:1/-1;width:100%;font:400 13px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}
+.card-bio textarea:focus,.identity-row input:focus{border-color:var(--accent)}
+.card-bio small{font-size:11px;font-variant-numeric:tabular-nums}
+.trait-list{margin-top:13px}
+.trait-list .trait{display:grid;grid-template-columns:88px minmax(40px,1fr) 74px;align-items:center;gap:10px;height:34px}
+.trait>span{gap:6px;white-space:nowrap}
+.trait svg{color:var(--accent)}
+.trait input[type=range]{appearance:none;border:0;padding:0;cursor:pointer;margin:0;height:6px;accent-color:var(--accent);background:linear-gradient(to right,var(--accent) 0 var(--progress),#33415b var(--progress));box-shadow:inset 0 1px 2px #030a1c55}
+.trait input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);border:3px solid var(--light);box-shadow:0 1px 5px #04081599}
+.trait output{justify-content:space-between;line-height:1;white-space:nowrap}
+.trait output b{color:var(--light);font-variant-numeric:tabular-nums}
+.trait em{font-style:normal;color:var(--accent);font-size:12px;font-weight:500}
+.editor-privacy{gap:7px;font-size:12px;color:#a0b2ca;margin-top:14px}
+.editor-privacy svg{height:15px;width:15px}
+.editor-bottom{border-top:1px solid #344058;padding:15px 24px;background:#101a2b}
+.editor-note{font-size:12px;color:#8fe3c7}
+.editor-actions{margin-left:auto;gap:12px;flex:none}
+.card-term button{padding:7px 12px}
+#profiles .invalid,#wardrobe .invalid{color:#ff9aa6}
+#profiles .editor-actions>.primary,#profiles .editor-actions>.outline{height:40px;font-size:14px}
+#profiles .editor-actions>.primary{min-width:149px}
+#wardrobe{width:min(980px,96vw)}
+.wardrobe-grid{display:grid;grid-template-columns:42% minmax(0,1fr);gap:23px;padding:22px 24px}
+.large-look{min-height:390px;border-radius:16px;align-self:stretch;border:1px solid #fff2}
+.look-orbit{left:9%;top:48%;width:82%;aspect-ratio:1}
+.large-look>img{position:absolute;display:block;top:3%;left:0;width:100%;height:89%;object-fit:contain;filter:drop-shadow(0 9px 12px #11192c4d)}
+.look-name{position:absolute;inset:auto 0 0;background:linear-gradient(#101a3100,#0e1630e3 68%);padding:55px 18px 15px}
+.look-name small{color:var(--light);font-size:12px;font-weight:500}
+.look-name h3{font-size:22px;margin:2px 0 0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look-controls{display:flex;flex-direction:column;min-width:0;gap:14px}
+.look-tabs,.card-tabs{padding:4px;background:#0e1728;border:1px solid #344359;border-radius:12px;gap:5px}
+.look-tabs button,.card-tabs button{padding:6px 2px;flex:1;min-width:0;font-size:14px;border-radius:8px}
+.look-tabs .portrait,.card-tabs .portrait{width:30px;border-radius:7px}
+.look-tabs [aria-pressed=true],.card-tabs [aria-pressed=true]{color:var(--green);background:#183d3b}
+.look-tabs [data-figure=whale][aria-pressed=true],.card-tabs [data-i="1"][aria-pressed=true]{color:#cec9ff;background:#2f3157}
+.look-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:355px;overflow:auto;scrollbar-width:thin;padding:3px}
+.look-choice,.add-look{position:relative;min-width:0;flex-direction:column;justify-content:flex-start;gap:0;border:1px solid #36425d;border-radius:13px;padding:0 0 10px;background:#1a263a}
+.look-choice:hover,.look-choice[aria-pressed=true],.add-look:hover{border-color:var(--accent);color:var(--light)}
+.look-choice[aria-pressed=true]{background:var(--base);box-shadow:0 0 0 1px var(--accent)}
+.look-choice span{font-size:14px;font-weight:600;color:#e6edff;margin:8px 0 2px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.look-choice small,.add-look small{font-size:11px}
+.look-choice b{position:absolute;top:6px;left:6px;padding:2px 6px;font-size:10px;color:var(--light);border:1px solid color-mix(in srgb,var(--accent) 52%,transparent);background:#0e192bd9;border-radius:15px;font-weight:500}
+.look-choice svg{height:12px;width:12px;margin-right:2px}
+.look-thumb{position:relative;width:100%;overflow:hidden;height:clamp(80px,11.8vh,116px);border-radius:12px 12px 0 0;background:radial-gradient(ellipse at 50% 90%,var(--tint),#23304a)}
+.look-thumb img{display:block;position:absolute;height:133%;left:50%;translate:-50%;object-fit:contain;top:-1%}
+.look-thumb.arena img{height:146%;top:-26%}
+.look-thumb.visual img{height:200%;top:0}
+.look-thumb.jade img{height:107%;top:0}
+.look-thumb.local img{width:100%;height:100%;top:0}
+.add-look{border-style:dashed;min-height:122px;gap:5px;justify-content:center;background:#101a2c}
+.add-look svg{margin-bottom:4px;width:28px;height:28px;color:var(--accent)}
+.look-credit{margin-top:auto;padding:12px 15px;border-radius:10px;border:1px solid #2e3b53;background:#101a2d}
+.look-credit b{font-size:13px;color:var(--light)}
+.look-credit small{margin-top:4px;color:#b5c4d8}
+.look-credit a{color:var(--accent);text-underline-offset:3px}
+.look-credit button{margin-top:6px;color:#ff9ca2;font-size:12px}
+#art-feedback{min-height:18px}
+#wardrobe .editor-bottom .primary{background:var(--accent)}
+@media(max-width:1250px){
+  .top{gap:18px}nav{gap:15px}nav button{font-size:13px}
+  .right{gap:10px}.right button{padding-left:10px}
+}
+@media(max-width:1120px) and (min-width:701px){
+  nav svg,.brand small{display:none}
+  .top{gap:15px}nav{gap:13px}
+  .brand{font-size:17px}.brand img{width:39px}
+}
+@media(max-width:900px) and (min-width:701px){
+  .top{gap:10px}nav{gap:10px}nav button{font-size:12px}
+  .right{gap:8px}.right button{font-size:11px;padding-left:7px}.right button svg{display:none}
+  .source{font-size:11px;gap:5px}
+  .brand{font-size:15px;gap:3px}.brand img{width:35px}
+}
+@media(max-width:790px) and (min-width:701px){.brand strong{display:none}}
+@media(min-width:801px) and (max-height:855px){
+  .editor-title{padding:12px 21px}.editor-title h2{font-size:20px}.editor-title small{margin-top:1px}
+  .editor-content{padding:10px 20px 12px}.editor-info{padding-bottom:9px}
+  .persona-hero{height:clamp(115px,17.8vh,152px)}.persona-info h3{font-size:24px;margin:6px 0 8px}
+  .card-edit{padding:12px 17px 10px}.preset-options{margin-bottom:11px}.preset-options button{height:32px}
+  .card-bio{gap:5px;margin-top:9px}.card-bio textarea{height:62px;min-height:55px}
+  .trait-list{margin-top:8px}.trait-list .trait{height:30px}
+  .editor-privacy{margin-top:10px}.editor-bottom{padding:11px 20px}
+  .wardrobe-grid{padding:15px 21px}.look-controls{gap:10px}
+}
+
+@media(max-width:940px){
+  .card-pair{gap:12px}.card-edit{padding:12px}.editor-content{padding-left:14px;padding-right:14px}
+  .preset-options button{gap:4px;font-size:12px}.preset-options{gap:5px}
+  .trait-list .trait{grid-template-columns:80px minmax(30px,1fr) 64px}
+  .wardrobe-grid{padding:14px;gap:14px;grid-template-columns:39% minmax(0,1fr)}
+}
+@media(max-width:800px){
+  #profiles{width:min(580px,96vw)}
+  .editor-title{padding:14px 16px;gap:10px}.editor-title h2{font-size:19px;gap:7px}
+  .editor-title h2 svg{width:20px;height:20px}
+  .editor-content{padding:11px 14px}.editor-info{font-size:12px;padding-bottom:9px}
+  .card-tabs{display:flex;margin:0 0 10px;position:sticky;top:0;z-index:2}
+  .card-tabs button{font-size:13px;font-weight:600;overflow:hidden}.card-tabs button i{width:6px;height:6px;border-radius:50%;background:#65738b;flex:none}
+  .card-tabs button.card-on i{background:#65e2bb}.card-tabs button.card-on[data-i="1"] i{background:#bcb0ff}
+  .card-pair{display:block}.persona-card:not(.selected){display:none}
+  .persona-hero{height:135px}.persona-info h3{font-size:23px;margin:7px 0 10px}
+  .editor-bottom{padding:12px 15px;gap:8px;flex-wrap:wrap}
+  .editor-note:empty{display:none}
+  .editor-actions{width:100%;gap:7px;justify-content:space-between}
+  .card-term button,.personality-mode button{padding:6px 10px;font-size:12px}
+  .personality-mode svg{display:none}
+  #profiles .editor-actions>.primary,#profiles .editor-actions>.outline{min-width:0;flex:1;padding:0 8px;font-size:13px}
+  .look-tabs button{font-size:12px}
+  .look-list{gap:7px}.look-choice span{font-size:13px}
+  .editor-privacy{align-items:flex-start;line-height:1.6}
+}
+@media(max-width:700px){
+  .top{gap:0}.top nav{gap:4px;justify-content:space-between}.top nav svg{display:none}nav button{font-size:13px}
+  .meta{flex-wrap:wrap;gap:6px;font-size:11px}.meta em{font-size:10px}.meta em:before{margin-right:6px}
+  .card-tag{font-size:10px;padding:1px 6px;gap:3px}
+  .card-tag svg{width:11px;height:11px}
+  .wardrobe-grid{display:block;padding:12px 14px}.large-look{min-height:0;height:clamp(185px,32vh,285px);margin-top:56px}
+  #wardrobe .large-look img{height:97%;top:2%;width:88%;left:9%}
+  #wardrobe .large-look img.wide{object-fit:cover;width:56%;left:24%}
+  .look-name{padding:26px 13px 12px}.look-name h3{font-size:17px}
+  .look-orbit{width:50%;top:50%;left:25%}
+  .look-controls{gap:10px;position:relative;padding-top:10px}
+  .look-tabs{position:absolute;left:0;right:0;bottom:calc(100% + clamp(185px,32vh,285px) + 8px)}
+  .look-tabs .portrait{width:24px}.look-list{max-height:none}.look-thumb{height:clamp(68px,20vw,104px)}
+  .look-credit{padding:9px 11px}.look-credit small{font-size:11px}.add-look{min-height:106px}
+  .look-choice b{left:3px;top:4px;font-size:9px;padding:1px 4px}.look-choice b svg{display:none}
+  .look-choice small,.add-look small{font-size:10px}.look-choice{padding-bottom:6px}.look-choice span{margin-top:6px}
+  #wardrobe .editor-bottom button{font-size:13px}.editor-bottom .primary{height:38px}
+  .figure.actor:not(.classic){height:48%;bottom:24%}
+}
+@media(max-width:520px){
+  #profiles,#wardrobe{border-radius:16px;max-height:97dvh}
+  .editor-title{position:relative;padding:12px 14px;flex-wrap:wrap;gap:9px}.editor-title h2{font-size:18px}.editor-title small{margin-top:2px;font-size:11px}
+  #wardrobe .editor-title>div{max-width:83%}
+  .editor-close{position:absolute;right:13px;top:12px;width:33px;height:33px}
+  .personality-mode{width:100%}.personality-mode button{flex:1}.personality-mode svg{display:block;width:15px}
+  .editor-content{padding:8px 10px 11px}.card-tabs{padding:3px;gap:4px}.card-tabs button{padding:4px}.card-tabs .portrait{width:24px}
+  .persona-hero{height:117px}.persona-info h3{font-size:21px;letter-spacing:.05em}.persona-info small{font-size:11px}
+  .illustration-link{padding:4px 8px}.persona-switch{font-size:10px;right:8px;top:9px;gap:4px;padding:4px 6px}.persona-switch span{display:none}
+  .card-edit{padding:12px}.preset-options{margin-bottom:10px}.preset-options button{height:33px}.preset-options svg{width:13px;height:13px}
+  .identity-row{gap:6px}.identity-row label{width:28px}.identity-row input{font-size:13px}
+  .card-bio{margin-top:8px}.card-bio textarea{height:78px}.trait-list{margin-top:7px}
+  .editor-actions{display:grid;grid-template-columns:1fr 1.17fr;gap:8px}
+  .editor-bottom{padding:9px 12px}.card-term{grid-column:1/-1;border-radius:8px;padding:2px}
+  .card-term button{flex:1;font-size:12px;padding:5px 6px}
+  .trait-list .trait{gap:8px}.trait em{font-size:11px}
+  .editor-note{max-height:50px;overflow:auto}
+}
+@media(max-width:410px){
+  nav button{font-size:12px}.top nav{gap:2px}.preset-options svg{display:none}
+  .look-tabs .portrait{display:none}.look-tabs button{height:32px}
+  .card-illustration.toward-left.classic{height:133%}
+  .card-illustration.visual{height:183%}.look-tabs{padding:3px}.look-list{gap:6px}.wardrobe-grid{padding:10px}
+  .look-choice span{font-size:12px}.look-choice small{font-size:9px}
+  .editor-info{font-size:11px}
+}
+@media(max-width:365px){
+  .top nav button{font-size:11px}.card-tag svg,.meta em:before{display:none}
+  .meta{gap:4px;letter-spacing:0}.card-tag,.rule-tag{padding:1px 4px}
+  .card-edit{padding:9px}.preset-options button{font-size:11px}
+  .trait-list .trait{grid-template-columns:64px minmax(24px,1fr) 60px}.trait svg{display:none}
+  .look-choice small{display:none}.look-choice span{font-size:11px}.add-look{font-size:11px;min-height:89px}
+  .editor-privacy{font-size:11px}.look-tabs button{font-size:11px}
+}
+@media(max-height:515px){
+  #profiles[open],#wardrobe[open]{display:block;overflow:auto}
+  .editor-content,.wardrobe-grid{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){.persona-switch i:before{transition:none}}
+/* Preserve the cost summary and create controls when the settings stack is tall. */
+#modal:has(#persona-setup){scroll-padding-bottom:76px}
+#modal:has(#persona-setup)>.actions{position:sticky;bottom:0;background:#111b2b;box-shadow:0 14px 0 #111b2b;padding:9px 0 0;border-top:1px solid var(--line);margin-top:12px}
+#modal:has(#persona-setup) .limits{padding:10px 0}
+#modal:has(#persona-setup) .mode-switch{margin:10px 0}
+#modal:has(#persona-setup) .route-choice{margin:8px 0}
+#modal #persona-setup{padding:6px 10px;margin:8px 0}
+@media(min-width:481px) and (max-height:940px){
+  #modal:has(#persona-setup){width:min(630px,94vw);padding:16px 21px;max-height:96vh}
+  #modal:has(#persona-setup) .model-card img{height:clamp(54px,calc(26vh - 134px),108px)}
+  #modal:has(#persona-setup) .model-card{padding:8px}
+  #modal:has(#persona-setup) .limits{padding:7px 0}
+  #modal:has(#persona-setup) :is(.rule-picker,.note-choice){padding:7px 10px;margin:7px 0}
+  #modal:has(#persona-setup) .fine{margin:7px 0}
+}
+
+@media(min-width:701px){
+  .top{container-name:appbar;container-type:inline-size}
+  @container appbar (max-width:1090px){
+    nav svg,.brand small{display:none}
+    nav{gap:14px}nav button{font-size:13px}
+  }
+  @container appbar (max-width:780px){
+    .brand strong{display:none}
+    nav{gap:10px}nav button{font-size:12px}
+  }
+}
+.person .badge.has-profile{max-width:23cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.person .badge.has-profile:before{content:"";display:inline-block;vertical-align:.12em;width:5px;height:5px;border-radius:50%;margin-right:5px;background:currentColor}
+.role-card img,.avatar-picker img{max-height:140px;object-fit:contain}

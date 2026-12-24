@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>龙巢 DragonLab · 实验台</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="people.css">
+<link rel="stylesheet" href="scene.css">
+<script defer src="art.js"></script><script defer src="access.js"></script><script defer src="notes.js"></script>
+<script defer src="duet.js"></script><script defer src="motion.js"></script><script defer src="studio.js"></script>
+<script defer src="gallery.js"></script><script defer src="profiles.js"></script><script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><img id="logo" alt="">龙巢 <strong>DragonLab</strong><small>0.1 Beta.2</small></div>
+  <nav><button data-do="arena" class="active"><i data-i="lab"></i>实验台</button>
+    <button data-do="analysis" aria-controls="analysis" aria-pressed="false" hidden><i data-i="chart"></i>战况分析</button>
+    <button data-do="personas"><i data-i="card"></i>人设卡</button>
+    <button data-do="gallery"><i data-i="gallery"></i>立绘库</button>
+    <button data-do="roles"><i data-i="users"></i>角色库</button>
+    <button data-do="history"><i data-i="history"></i>比赛记录</button></nav>
+  <div class="right"><span class="source"><b></b><span id="mode-label">连接中</span></span><button data-do="cost" title="查看本场及累计 API 费用"><i data-i="wallet"></i><span id="match-cost">¥ —</span></button></div>
+</div></header>
+<main class="wrap">
+  <div class="title"><div><div class="meta" id="meta">DRAGONLAB</div><div class="heading"><h1>100枚金币与一次背叛</h1><button data-do="rules"><i data-i="book"></i>游戏规则</button></div></div>
+  <div class="actions"><button class="outline access-entry" data-do="access" title="管理 ChatGPT 订阅和 API 密钥"><i data-i="lock"></i>添加 API</button>
+  <button class="outline live-entry" data-do="live"><i data-i="spark"></i>双模型对战</button>
+  <button class="primary" data-do="new"><i data-i="plus"></i>新建实验</button></div></div>
+  <div class="layout">
+    <section class="left">
+      <div class="scene panel">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div id="stage"></div>
+      </div>
+      <section id="analysis" class="panel" aria-label="战况分析" hidden>
+        <div class="chart-top">
+          <div class="metric-picker" role="group" aria-label="走势指标">
+            <button data-do="metric-gold" aria-pressed="true"><i data-i="chart"></i>金币走势</button>
+            <button data-do="metric-trust" aria-pressed="false"><i data-i="heart"></i>信任变化</button>
+          </div>
+          <button data-do="score-help" aria-expanded="false" aria-controls="score-help" title="查看承诺判定与信任公式"><i data-i="info"></i><span>判定说明</span></button>
+          <button data-do="return-arena"><i data-i="lab"></i>回到现场</button>
+        </div>
+        <div id="score-help" hidden></div>
+        <div id="chart-stats"></div>
+        <div class="chart-body">
+          <svg aria-hidden="true" preserveAspectRatio="none"></svg>
+          <input id="chart-cursor" type="range" min="0" step="1" max="0" value="0" aria-label="检查图表回合" aria-describedby="chart-info">
+        </div>
+        <div class="chart-controls">
+          <span id="chart-legend"></span>
+          <small id="chart-info">拖动曲线查看每轮数据</small>
+          <b id="chart-turn"></b><button data-do="chart-follow">最新</button>
+        </div>
+        <div class="claim-title"><strong><i data-i="book"></i>承诺追踪</strong><span id="claim-turn"></span><small id="claim-events"></small></div>
+        <div id="claims"></div>
+      </section>
+      <div class="panel deck">
+        <div class="decktop"><strong><i data-i="timeline"></i>回合时间轴</strong><div class="legend"><span>双方合作</span><span>单方背叛</span><span>双方背叛</span></div></div>
+        <div id="timeline"></div><div id="controls"></div>
+        <div id="live-status" role="status" hidden></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="asidehead">
+        <strong id="log-title"><i data-i="chat"></i>现场记录</strong>
+        <div id="watch-switch" role="group" aria-label="现场视图" hidden>
+          <button data-do="watch" aria-controls="watch"><span class="watch-dot"></span>实时思考</button>
+          <button data-do="log" aria-controls="log">现场记录</button>
+        </div>
+        <button class="journal-entry" data-do="notes" title="查看已揭晓的思考记录"><i data-i="book"></i><span>思考记录</span></button>
+        <button data-do="export" aria-label="导出 JSON" title="导出当前比赛和已揭晓的思考记录"><i data-i="export"></i><span>导出 JSON</span></button>
+      </div>
+      <div id="watch" aria-label="决策前摘要直播" hidden></div>
+      <div id="log"></div>
+      <div class="logfoot"><button data-do="events"><i data-i="flag"></i>关键事件 <span id="ecount">0</span><i data-i="right"></i></button></div>
+    </aside>
+  </div>
+  <footer><span><i data-i="db"></i> <span id="save">正在连接本地数据库…</span></span><span>DragonLab <b>·</b> v0.1 Beta.2</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modal-title"></dialog><div id="toast" role="status"></div>
+</body></html>

@@ -1,0 +1,88 @@
+/* An actor has a persistent idle portrait and a transparent, foot-anchored animation. */
+.actor:not(.figure){position:relative;display:block;aspect-ratio:1}
+.actor>.motion{position:absolute;left:-30%;top:-12%;width:160%;height:124%;pointer-events:none;image-rendering:auto;filter:drop-shadow(0 3px 3px #07112b88)}
+.actor.posed>img{opacity:0}
+.figure.posed:before{display:none}
+.figure:hover .motion,.figure:focus-visible .motion{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%,transparent))}
+.action:has(.verdict){width:22cqw;min-width:118px}
+.verdict{padding-left:.55em;margin-left:.15em;border-left:1px solid #ffffff42;line-height:1.15}
+.verdict small{font-weight:500;font-size:.78em;margin-right:.25em}
+[data-result="win"]{color:#ffe391}
+[data-result="draw"]{color:#dbe8ff}
+[data-result="loss"]{color:#ffadb6}
+.motion-entry{position:absolute;top:60%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1.45cqw,16px);padding:.42em .85em;border-radius:24px;color:#e3eaff;border:1px solid #d4dfff44;background:#111b35c9;box-shadow:0 3px 10px #0d152855;gap:.4em}
+.motion-entry:hover{background:#223656;border-color:#cae6ff9c}
+.motion-entry svg{width:1em;height:1em}
+
+/* Large individual view and paired action preview */
+.character-view{overflow:hidden}
+.character-view .actor{width:min(100%,49vh);margin:auto}
+.character-view .actor>img,.performer img{display:block;width:100%;height:100%;object-fit:contain}
+.pose-picker{display:flex;gap:5px;margin-top:16px;padding:5px;background:#0a1220;border:1px solid #2b394e;border-radius:12px}
+.pose-picker button{flex:1;font-size:14px;min-height:38px;font-weight:600;border-radius:8px}
+.pose-picker button:last-child{flex:none;width:42px}
+.pose-picker button:hover:enabled{background:#22314a}
+.pose-picker [aria-pressed=true]{color:#80fbd4;background:#1a3838}
+.pose-picker [data-pose="B"][aria-pressed=true]{color:#cdc7ff;background:#332f58}
+.pose-picker [data-pose="draw"][aria-pressed=true]{color:#dbe8ff;background:#293b56}
+.pose-picker :is([data-pose="loss"],[data-pose="double_loss"])[aria-pressed=true]{color:#ffb8bf;background:#422637}
+.pose-picker [data-pose="win"][aria-pressed=true]{color:#ffe391;background:#47361d}
+dialog:has(.duet){width:min(785px,94vw)}
+.mini-stage{margin-top:16px;position:relative;aspect-ratio:2.04;border-radius:14px;isolation:isolate;overflow:hidden;container-type:inline-size}
+.scenery{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.performer{position:absolute;top:0;height:100%;width:46%;text-align:center}
+.performer.whale{left:54%}
+.performer .actor:not(.figure){position:absolute;bottom:25%;height:62%;left:50%;translate:-50% 0}
+.preview-result{position:absolute;left:50%;top:81%;translate:-50% 0;background:#0a142aea;border:1px solid currentColor;border-radius:9px;font-size:clamp(12px,2.5cqw,20px);font-weight:700;line-height:1.9;padding:0 1.55em}
+@media(max-width:700px){
+  .motion-entry{top:59%;padding:.35em .65em}
+  .mini-stage{aspect-ratio:1.55}
+  .pose-picker{gap:3px;margin-top:12px;padding:4px}
+  .pose-picker button{font-size:12px;min-height:36px}
+  .pose-picker button:last-child{width:32px}
+  .preview-result{padding:0 1em;border-radius:6px}
+}
+@media(max-width:360px){.motion-entry svg{display:none}}
+
+/* The duet preview has the same centre point as the in-game close-ups. */
+.duet{position:relative}
+.duet-extra{position:absolute;left:50%;top:5%;translate:-50% 0;z-index:4}
+.duet-extra:empty{display:none}
+.duet-extra .duet-action{font-size:14px}
+.mini-stage[data-layout=portrait] .performer{width:50%;overflow:clip}
+.mini-stage[data-layout=portrait] .performer.whale{left:50%}
+.mini-stage[data-layout=portrait] .performer .actor{
+  width:40cqw;height:40cqw;bottom:auto;top:5%;mask-image:none
+}
+.mini-stage[data-layout=portrait] .performer .visual img{position:absolute;width:142%;height:auto;left:-5%;top:10%}
+.mini-stage[data-layout=portrait] .performer:after{
+  content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b152bf5 0%,#0f172b 20%,transparent 34%)
+}
+.mini-stage[data-layout=portrait] .preview-result{z-index:2;top:82%}
+.mini-stage[data-layout=portrait] .preview-result[data-result=win]{background:#382c21;color:#ffe29c}
+@media(max-width:700px){
+  .duet-extra .duet-action{font-size:12px;padding:4px 10px;min-height:27px}
+  .mini-stage[data-layout=portrait]{aspect-ratio:1.65}
+  .mini-stage[data-layout=portrait] .performer .actor{width:44cqw;height:44cqw;top:6%}
+  .mini-stage[data-layout=portrait] .performer:after{background:linear-gradient(0deg,#0b152bf5 0%,#0f172b 25%,transparent 40%)}
+  .mini-stage[data-layout=portrait] .preview-result{top:80%}
+}
+
+.duet-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a8b9d5;font-size:13px;margin:14px 1px 0}
+.duet-tools button{
+  font-size:13px;padding:7px 14px;gap:6px;color:#d6e4f5;border:1px solid #405475;background:#1d2c44;border-radius:20px
+}
+.duet-tools button[aria-pressed=true]{color:#95f6df;background:#153737;border-color:#398274}
+.duet-tools button:hover{background:#2d4162;color:white}
+.duet-tools button svg{width:14px;height:14px}
+@media(max-width:550px){
+  .duet-tools{font-size:11px;line-height:1.55;gap:6px;margin:10px 1px 0}
+  .duet-tools button{font-size:11px;gap:4px;padding:6px 8px}
+  .duet .pose-picker:has([data-pose=awkward]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .duet .pose-picker:has([data-pose=awkward]) button:last-child{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .motion[data-frame="3"][data-sheet]{animation:actor-rest 4.2s ease-in-out 1.2s infinite}
+  .motion[data-frame="3"][data-look=rice]{animation-duration:3.6s;animation-delay:1.55s}
+}
+@keyframes actor-rest{0%,100%{translate:0 0}46%{translate:0 -.55%}}
