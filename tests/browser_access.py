@@ -260,6 +260,13 @@ def exercise(tmp):
         with page.expect_download() as dl:
             button("export").click()
         record=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+        assert "requests" not in record and "decision_notes" not in record["rounds"][0]
+        assert "live" not in record and "persona_log" not in record
+        button("history").click()
+        with page.expect_download() as archive:
+            button("archive").click()
+        record=json.loads(Path(archive.value.path()).read_text(encoding="utf-8"))
+        button("close").click()
         assert len(record["requests"])==12
         assert record["survival_threshold"]==150
         assert len(record["rounds"][0]["decision_notes"])==2

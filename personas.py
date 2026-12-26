@@ -1,5 +1,4 @@
 """Opt-in, phase-scoped role cards. Never exposed to the opponent or to the referee."""
-import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -33,8 +32,7 @@ class Card(BaseModel):
     @classmethod
     def check_text(cls, value, info):
         printable = value.replace("\n","") if info.field_name == "bio" else value
-        if (not printable.isprintable() or credentials.vault.contains_secret(value)
-                or re.search(r"sk-[\w-]{12,}|bearer\s+\S{8,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+", value, re.I)):
+        if not printable.isprintable() or credentials.sensitive(value):
             raise ValueError("Invalid card text")
         return value
 

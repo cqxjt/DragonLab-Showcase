@@ -14,7 +14,7 @@ from unittest.mock import Mock, patch
 import launch
 
 
-DEMO_KEYS = dict(OPENAI_API_KEY='openai-fixture', DEEPSEEK_API_KEY='deepseek-fixture')
+DEMO_KEYS = dict(OPENAI_API_KEY='sk-proj-' + 'fixture-a'*3, DEEPSEEK_API_KEY='sk-' + 'fixture-b'*3)
 
 
 class LaunchTests(unittest.TestCase):
@@ -96,6 +96,7 @@ class LauncherHandoff(unittest.TestCase):
                 port = sock.getsockname()[1]
             self.assertNotIn(port, (8731,18731))
             shutil.copyfile(launch.__file__,folder / 'launch.py')
+            shutil.copyfile(launch.privacy.__file__,folder / 'privacy.py')
             (folder / 'start.py').write_text(f'import launch\nlaunch.PORT={port}\nlaunch.main()\n', encoding='utf8')
             (folder / 'app.py').write_text("""
 import os

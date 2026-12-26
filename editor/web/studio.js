@@ -103,7 +103,8 @@ function warnConflict(error){
     <p>${esc(error.message)}<br>不会覆盖另一页的修改。可先保存本页草稿，再刷新核对。</p>
     <div class="actions"><button data-act="rescue">下载草稿</button>
     <button data-act="retry">重试保存</button>
-    <button data-act="reload" class="primary">刷新核对</button></div>`;
+    <button data-act="reload" class="primary">刷新核对</button></div>
+    <div class="message" role="status">无法完成文字检查时，只备份选图和分工。</div>`;
   showPanel(modal);
 }
 function save(later=false){
@@ -129,6 +130,11 @@ async function flush(){
       savedStatus('saved','已存本机');
       return true;
     }catch(error){
+      if(error.status===422){
+        savedStatus('failed','未保存');
+        toast(error.message+' 修改创作任务后将自动重试。',true);
+        return false;
+      }
       failed=error;
       savedStatus('failed','未保存');
       warnConflict(error);

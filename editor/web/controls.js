@@ -23,7 +23,7 @@ const actions={
   close:el=>el.closest('dialog').close(),
   keepBatch:()=>{multi.close();assign(batch,'keep');toast('已保留 '+batch.length+' 张，可撤销。');},
   skipBatch:()=>{multi.close();assign(batch,'skip');toast('已略过 '+batch.length+' 张，可撤销。');},
-  confirm:confirmPicks, json:()=>downloadJSON(pickManifest(),'龙巢入选清单'),
+  confirm:confirmPicks, json:exportPicks,
   pack:()=>pack('picks'), 'remove-owned':removeOwned,
   'to-task':()=>addRefs([activeItem()]),'add-refs':()=>addRefs(uses(),true),
   'remove-ref':(el,id)=>{

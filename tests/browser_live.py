@@ -198,8 +198,8 @@ def exercise(directory):
         assert steps[4]["continue_full"] is True and len(steps) == 6
         assert len(calls()) == 12
         partial = page.request.get(match_url + "/export").json()
-        assert partial["rounds"] == trial["rounds"]
-        assert all("value" not in item for item in partial["requests"])
+        assert [r["actions"] for r in partial["rounds"]] == [r["actions"] for r in trial["rounds"]]
+        assert "requests" not in partial and "pending" not in partial
         assert not any(key in str(partial) for key in KEYS.values())
         page.reload()
         button("retry").wait_for()
@@ -236,6 +236,15 @@ def exercise(directory):
         with page.expect_download() as download:
             button("export").click()
         record = json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
+        assert "live" not in record and "requests" not in record and "api_cost_cny" not in record
+        assert [r["balance"] for r in record["rounds"]] == [r["balance"] for r in final["rounds"]]
+        button("history").click()
+        page.once("dialog",lambda dialog: dialog.accept())
+        with page.expect_download() as archive:
+            button("archive").click()
+        record = json.loads(Path(archive.value.path()).read_text(encoding="utf-8"))
+        button("close").click()
+        assert set(record["live"]["budget"]) == {"match"}
         assert record["mode"] == "live" and record["rounds"] == final["rounds"]
         assert record["api_cost_cny"] == final["api_cost_cny"]
         assert len(record["requests"]) == 81

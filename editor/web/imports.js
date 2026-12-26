@@ -7,6 +7,13 @@ function pickManifest(){
         author:x.author,source:x.link,license:x.lic,version:x.group,changes:x.hint,brand:x.mark}))
   };
 }
+async function exportPicks(){
+  const doc=pickManifest();
+  try {
+    await checkShare(doc.items.map(({id,sha256,...info})=>Object.values(info).join('\n')));
+    downloadJSON(doc,'龙巢入选清单');
+  } catch(error){toast(error.message,true);}
+}
 function openImport(taskId=''){
   const who=[...new Set(all.map(x=>x.who))];
   importer.innerHTML=`<div class="fullline"><h2>添加素材</h2>${closeButton}</div>
@@ -80,7 +87,7 @@ async function readList(){
   let already=0, preserved=0;
   function matchItem(item,n){
     const x=byId.get(item?.id);
-    if(!x || x.digest!==(item.digest||item.sha256) || !x.available){
+    if(!x || x.digest!==(item.source_digest||item.digest||item.sha256) || !x.available){
       problems.push(String(item?.id||'第 '+(n+1)+' 项').slice(0,80));return null;
     }
     return x;
@@ -109,7 +116,8 @@ async function readList(){
       const x=matchItem(r,i);
       if(x && roles.slice(1).includes(r.role)) refs.set(x.id,{...shortRef(x),role:r.role});
     });
-    restored={title:String(draft.title||'').slice(0,80),prompt:String(draft.prompt||'').slice(0,4000),refs:[...refs.values()]};
+    // A selection-only backup should never erase the current draft text.
+    restored={title:String(draft.title??task.title).slice(0,80),prompt:String(draft.prompt??task.prompt).slice(0,4000),refs:[...refs.values()]};
   }
   if(isTask && matched.size) restored={title:String(doc.title||'').slice(0,80),prompt:String(doc.prompt||'').slice(0,4000),refs:[...matched.values()]};
   if(restored?.refs.length>200) return toast('一份任务最多可用 200 张参考图。',true);
@@ -128,6 +136,17 @@ async function readList(){
   else review();
   toast(message);
 }
-function rescue(){
-  downloadJSON({format:'dragonlab-draft-1',items:Object.entries(marks).map(([id,mark])=>({id,...mark})),task},'龙巢待核对草稿');
+async function rescue(){
+  // This must work even when the local service is offline or this tab is stale.
+  const items=Object.entries(marks).map(([id,{decision,digest,role}])=>({id,decision,digest,role}));
+  const backup={format:'dragonlab-draft-1',items,task:{refs:task.refs.map(({id,digest,role})=>({id,digest,role}))}};
+  const {title,prompt}=task;
+  try {
+    await checkShare([title,prompt]);
+    Object.assign(backup.task,{title,prompt});
+    toast('草稿含任务名称与说明，请仅用于本机恢复。');
+  } catch {
+    toast('文字含敏感信息或无法检查。已仅备份选图和分工，未写入名称和说明。',true);
+  }
+  downloadJSON(backup,'龙巢待核对草稿');
 }

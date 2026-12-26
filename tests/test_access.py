@@ -27,8 +27,8 @@ import providers
 import subscription as auth
 from credentials import AccessError
 
-DEEP = "sk-deepseek-unit-TEST-0000000000000001"
-OPEN = "sk-proj-openai-TEST-00000000000000001"
+DEEP = "sk-" + "deepseek-unit-TEST-" + "0"*16 + "1"
+OPEN = "sk-proj-" + "openai-TEST-" + "0"*16 + "1"
 ACCESS = "fixture_only_access_8hgd_90137"
 REFRESH = "fixture_only_refresh_l1ec_93692"
 SUB = "fixture_only_sub_8drz_20183"
@@ -131,7 +131,7 @@ def drive(root):
     field = next(item for f in root.winfo_children() for item in f.winfo_children()
                  if isinstance(item, tk.Entry))
     assert field.cget('show') and not field.cget('exportselection')
-    field.insert(0, 'sk-deepseek-unit-TEST-0000000000000001')
+    field.insert(0, 'sk-' + 'deepseek-unit-TEST-' + '0'*16 + '1')
     button = next(b for p in root.winfo_children() for row in p.winfo_children()
                     for b in row.winfo_children() if isinstance(b,tk.Button))
     button.invoke()
@@ -307,7 +307,7 @@ runpy.run_path(sys.argv[0],run_name='__main__')
                 r = self.c.post(path+"/step",json={"revision":i})
                 self.assertEqual(r.status_code,200,r.text)
                 self.assertFalse(r.json()["live"]["error"],r.json()["live"])
-        record = self.c.get(path+"/export").json()
+        record = self.c.get(path+"/archive").json()
         self.assertEqual(len(calls),8)
         self.assertTrue(record["live"]["checkpoint"])
         self.assertAlmostEqual(record["api_cost_cny"],4*(302*2000+10*8000)/providers.UNIT)
@@ -340,7 +340,7 @@ runpy.run_path(sys.argv[0],run_name='__main__')
                 step = self.c.post(path+"/step",json={"revision":i,"continue_full":i==4})
                 self.assertEqual(step.status_code,200,step.text)
                 self.assertFalse(step.json()["live"]["error"])
-            final = self.c.get(path+"/export").json()
+            final = self.c.get(path+"/archive").json()
             self.assertEqual([r["balance"] for r in final["rounds"]], [[100+10*i]*2 for i in range(1,21)])
             self.assertEqual(final["winner"],"draw")
             self.assertEqual(len(final["requests"]),80)

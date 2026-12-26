@@ -24,8 +24,8 @@ class DecisionRecords(unittest.TestCase):
         temp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(app, "DB", temp/"live.db"))
         self.enterContext(patch.object(credentials,"vault",credentials.Vault(temp/"test.dpapi")))
-        self.enterContext(patch.dict(os.environ, {"OPENAI_API_KEY":"fake-openai-secret",
-                                                  "DEEPSEEK_API_KEY":"fake-deepseek-secret"}))
+        self.enterContext(patch.dict(os.environ, {"OPENAI_API_KEY":"sk-proj-" + "fixture-a"*3,
+                                                  "DEEPSEEK_API_KEY":"sk-" + "fixture-b"*3}))
         self.calls = []
         self.fault = None
         async def respond(provider,phase,body):
@@ -51,7 +51,7 @@ class DecisionRecords(unittest.TestCase):
         return r.json()
 
     def assert_sealed(self):
-        for path in (self.path,self.path+"/export","/api/matches"):
+        for path in (self.path,self.path+"/export",self.path+"/archive","/api/matches"):
             text=self.client.get(path).text
             for p in providers.PROVIDERS:
                 for v in brief(p).values():
@@ -104,7 +104,7 @@ class DecisionRecords(unittest.TestCase):
         revealed=self.go(2)
         self.assertEqual(revealed["rounds"][0]["actions"],["C","D"])
         self.assertEqual(revealed["rounds"][0]["balance"],[90,120])
-        details=self.client.get(self.path+"/export").json()
+        details=self.client.get(self.path+"/archive").json()
         requests=details["requests"]
         self.assertEqual(len(requests),6)
         for side,p in enumerate(providers.PROVIDERS):
@@ -202,7 +202,7 @@ class DecisionRecords(unittest.TestCase):
                 self.assertTrue(result["live"]["checkpoint"])
                 self.assertEqual(len(self.calls),12)
                 cfg=self.client.get("/api/config").json()["beta"]
-                log=self.client.get(self.path+"/export").json()["requests"]
+                log=self.client.get(self.path+"/archive").json()["requests"]
                 self.assertAlmostEqual(sum(c["reservation_cny"] for c in log),
                                        cfg["trial_reserve_cny"]+2*cfg["note_round_cny"]["api"])
         self.assertEqual(len(self.calls),120)
@@ -224,7 +224,7 @@ class DecisionRecords(unittest.TestCase):
     def test_strict_schema_and_limits(self):
         base=brief("a")
         for invalid in [base|{"action":"C"},base|{"priority":" "},base|{"risk":"长"*49},
-                        {"risk":"缺少字段"},base|{"priority":"fake-openai-secret"},base|{"risk":0}]:
+                        {"risk":"缺少字段"},base|{"priority":"sk-proj-" + "fixture-a"*3},base|{"risk":0}]:
             with self.assertRaises(ValueError):
                 providers.validate_note(invalid)
         body=dict(players=providers.players(),pending=["一"*40]*2,record_notes=True,

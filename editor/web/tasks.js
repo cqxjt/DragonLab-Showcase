@@ -9,6 +9,10 @@ function download(data,name){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 const downloadJSON=(data,name)=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name+'.json');
+async function checkShare(values){
+  const result=await request('check-share',{values});
+  if(result?.ok!==true) throw Error('未完成隐私检查，已取消导出。');
+}
 const options=(values,selected)=>values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('');
 const uses=()=>kept().filter(x=>marks[x.id].role!==roles[0]);
 const taskImages=()=>task.refs.map(r=>byId.get(r.id));
@@ -38,11 +42,11 @@ function review(preserve=false){
     <div id="chosen">${list.map(x=>row(x,marks[x.id].role)).join('')}</div>
     ${rights(list)}
     <div class="review-links"><button class="plain" data-act="add-refs"></button>
-      <button class="plain" data-act="json">导出清单</button><button class="plain" data-act="pack">打包原图</button></div>
+      <button class="plain" data-act="json">导出清单</button><button class="plain" data-act="pack">打包分享图</button></div>
     <div class="op">
       <button data-act="close">继续挑选</button>
       <button data-act="confirm" id="confirm" class="primary" ${unavailable(list)?'disabled':''}>确认入库 · ${list.length} 张</button></div>
-    <div class="message" role="status">${unavailable(list)?'请找回缺失的原图，或从本次清单中移除。':'仅保存到本机素材库，不会更换立绘或调用模型。'}</div>`:
+    <div class="message" role="status">${unavailable(list)?'请找回缺失的原图，或从本次清单中移除。':'入库保留原件。分享图去除元数据，仍需核对画面、署名和备注。'}</div>`:
     '<div class="empty"><h3>还没有入选图片</h3><p>直接点图片即可保留，也可以在预览时按 1。</p><button data-act="close">返回挑选</button></div>'}`;
   showPanel(collect);
   if(preserve && $('#chosen')) $('#chosen').scrollTop=pos;
@@ -112,30 +116,33 @@ function openTask(){
     <div class="op"><button data-act="clear-task">清空任务</button>
       <button data-act="copy" ${list.length?'':'disabled'}>复制提示词</button>
       <button class="primary" data-act="export-task" ${!list.length||unavailable(list)?'disabled':''}>导出创作包 ↓</button></div>
-    <div class="message" role="status">${unavailable(list)?'请添加指纹匹配的原件后再导出。':'仅在本机打包原图、提示词、清单和来源声明。'}</div>`;
+    <div class="message" role="status">${unavailable(list)?'请添加指纹匹配的原件后再导出。':'图片已去除元数据。说明、署名和来源会随包分享，请检查文字与画面。'}</div>`;
   showPanel(creator);
   $('#assigned').scrollTop=pos;
 }
 async function copyPrompt(){
-  try {await navigator.clipboard.writeText(brief()); toast('提示词已复制。');}
+  const text=brief();
+  try {await checkShare([task.title,task.prompt,...text.split('\n').filter(Boolean)]);}
+  catch(error){return toast(error.message,true);}
+  try {await navigator.clipboard.writeText(text); toast('提示词已复制。');}
   catch {
     const area=document.createElement('textarea');
-    area.readOnly=true;area.value=brief();
+    area.readOnly=true;area.value=text;
     creator.append(area); area.focus(); area.select();
     toast('提示词已选中，按 Ctrl+C 复制。');
   }
 }
 function pack(kind,id){
   return exclusive(async()=>{
-    toast('正在本机校验原图并打包…');
+    toast('正在本机检查文字、生成分享图…');
     const response=await (id?request('reexport',{id}):request('package',{revision,kind}));
     const taskId=response.headers.get('X-DragonLab-Task');
-    download(await response.blob(),taskId?'龙巢创作包-'+taskId.slice(-8)+'.zip':'龙巢入选原图.zip');
+    download(await response.blob(),taskId?'龙巢创作包-'+taskId.slice(-8)+'.zip':'龙巢入选分享图.zip');
     if(kind==='task'&&!id){
       archive=(await request('state')).history;
       $('#creator [data-act="history"]').textContent=`历史任务 ${archive.length} ↗`;
     }
-    toast(taskId?'已导出创作包，本机保留了任务记录。':'已导出入选原图，入库状态不变。');
+    toast(taskId?'已导出创作包，本机保留了任务记录。':'已导出分享图，入库状态不变。');
   });
 }
 function historyView(id){

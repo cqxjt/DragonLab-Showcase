@@ -48,7 +48,7 @@ class Service(unittest.TestCase):
             self.assertEqual(g['winner'],win)
             self.assertEqual(g['rounds'][-1]['balance'],expected)
             self.assertEqual(self.client.post(path+'/step',json={'revision':40}).status_code,409)
-            rec=self.client.get(path+'/export').json()
+            rec=self.client.get(path+'/archive').json()
             self.assertEqual(rec['survival_threshold'],150)
             self.assertEqual(rec['winner'],win)
             self.assertEqual(g['rounds'],rec['rounds'])

@@ -158,7 +158,7 @@ class SpectatorTest(unittest.TestCase):
         story=self.observe()
         self.assertEqual(story["rounds"][-1]["trust"],[0,100])
         self.assertEqual(story["rounds"][-1]["change"],[0,0])
-        exported=self.client.get(self.path+"/export").json()
+        exported=self.client.get(self.path+"/archive").json()
         self.assertEqual(exported["story"],story)
         self.assertEqual(exported["rounds"],before["rounds"])
         self.assertEqual(exported["winner"],"A")
@@ -180,4 +180,4 @@ class SpectatorTest(unittest.TestCase):
                 prefix=track["rounds"]
                 self.assertEqual(prefix[3]["intents"][1]["status"],"broken")
         self.assertEqual(prefix,track["rounds"][:4])
-        self.assertEqual(self.client.get(path+"/export").json()["story"],track)
+        self.assertEqual(self.client.get(path+"/archive").json()["story"],track)

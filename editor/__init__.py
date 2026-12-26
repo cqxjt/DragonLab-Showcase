@@ -69,6 +69,10 @@ class Reexport(Strict):
     id: Key
 
 
+class ShareText(Strict):
+    values: list[Annotated[str, Field(max_length=8192)]] = Field(max_length=4096)
+
+
 class Artwork(Revision):
     title: Label
     who: Label
@@ -106,13 +110,21 @@ def install(app, root, db, token):
 
     @router.get("/image/{key}")
     def image(key: str, thumb: bool = False):
-        data, mime = store().image(key)
+        data, _ = store().image(key)
         if thumb:
             return Response(catalog.thumbnail(data), media_type="image/webp")
-        return Response(data, media_type=mime)
+        return Response(catalog.share_png(data)[0], media_type="image/png")
+
+    @router.post("/check-share")
+    def check_share(change: ShareText):
+        from .exports import validate_public_text
+        validate_public_text(change.values)
+        return {"ok": True}
 
     @router.post("/draft")
     def draft(change: Draft):
+        from .exports import validate_public_text
+        validate_public_text([change.task.title, change.task.prompt])
         data = change.model_dump()
         return store().save(change.revision, data["marks"], data["task"])
 

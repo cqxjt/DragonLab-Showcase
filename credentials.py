@@ -14,7 +14,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-KEYS = {"openai": "OPENAI_API_KEY", "deepseek": "DEEPSEEK_API_KEY"}
+from privacy import KEYS, child_environ, key_error, private_text
 NAMES = {"openai": "OpenAI", "deepseek": "DeepSeek"}
 ROOT = Path(__file__).resolve().parent
 KEY_WINDOW = ROOT / "key_window.py"
@@ -112,13 +112,9 @@ class Vault:
     def put_key(self, provider, value, remember=False):
         with self.lock:
             if value:
-                if not (value.isascii() and value.isprintable() and " " not in value
-                        and value.startswith("sk-") and 16 <= len(value) <= 1024):
-                    raise AccessError("密钥格式不正确，请核对对应平台的 API Key。")
-                if provider == "deepseek" and value.startswith(("sk-proj-", "sk-svcacct-", "sk-admin-")):
-                    raise AccessError("这看起来是 OpenAI 密钥，请核对服务商。")
-                if provider == "openai" and value.startswith("sk-admin-"):
-                    raise AccessError("请使用模型调用密钥，不要使用管理密钥。")
+                error = key_error(provider, value)
+                if error:
+                    raise AccessError(error)
                 if any(self.token(other) == value for other in KEYS if other != provider):
                     raise AccessError("不能将同一密钥发给两家平台。")
             if remember and value:
@@ -141,13 +137,28 @@ class Vault:
 vault = Vault()
 
 
+def sensitive(text):
+    return private_text(text) or vault.contains_secret(text)
+
+
+def private_payload(data):
+    """Check old local records as well as newly validated fields."""
+    if isinstance(data, str):
+        return sensitive(data)
+    if isinstance(data, dict):
+        return any(private_payload(v) for v in data.values())
+    if isinstance(data, (list, tuple)):
+        return any(private_payload(v) for v in data)
+    return False
+
+
 def prompt_key(provider):
     """A separate native dialog. An anonymous pipe carries only a sealed answer."""
     if not PROMPT.acquire(blocking=False):
         raise AccessError("已有输入窗口，请先完成或取消。")
     try:
         entropy = secrets.token_bytes(32)
-        env = {k: v for k, v in os.environ.items() if k.upper() not in KEYS.values()}
+        env = child_environ()
         try:
             completed = subprocess.run(
                 [sys.executable, "-I", "-X", "utf8", str(KEY_WINDOW), provider],

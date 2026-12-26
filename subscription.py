@@ -110,7 +110,7 @@ def _catalog(token):
             continue
         if not isinstance(label, str) or not label.isprintable() or len(label) > 80:
             label = slug
-        if token in slug + label or credentials.vault.contains_secret(slug + label):
+        if token in slug + label or credentials.sensitive(slug) or credentials.sensitive(label):
             continue
         models.append(dict(slug=slug, name=label))
     if not models:

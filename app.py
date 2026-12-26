@@ -104,6 +104,8 @@ def dump(data):
 
 
 def validate(role):
+    if credentials.sensitive(role.name):
+        raise HTTPException(422, "请勿在名称中填写联系方式或凭据。")
     if role.strategy not in STRATEGIES:
         raise HTTPException(422, "未知策略")
     return role.model_dump()
@@ -161,7 +163,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 async def local_only(request: Request, call_next):
     if request.url.path.startswith("/api/") or request.method != "GET":
         origin = str(request.base_url).rstrip("/")
-        needs_token = request.method != "GET" or request.url.path.rstrip("/").endswith(("/watch","/personas"))
+        needs_token = request.method != "GET" or request.url.path.rstrip("/").endswith(("/watch","/personas","/archive"))
         if (request.headers.get("sec-fetch-site", "none") not in ("same-origin", "none")
                 or request.headers.get("origin", origin) != origin
                 or (needs_token and not secrets.compare_digest(
@@ -183,7 +185,7 @@ async def local_only(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def no_input_echo(request, exc):
     if request.url.path.endswith("/personas"):
-        return JSONResponse({"detail":"请检查两张卡的称号、字数和数值。请勿填写密钥或隐藏字符。"}, 422)
+        return JSONResponse({"detail":"请检查两张卡的称号、字数和数值。请勿填写凭据、联系方式或隐藏字符。"}, 422)
     return JSONResponse({"detail":"输入格式不符合要求。请勿向网页提交密钥。"}, 422)
 
 
@@ -464,15 +466,38 @@ async def step(mid: int, data: Step):
     return match(mid)
 
 
+def milestones(rounds):
+    return {name: next((r["number"] for r in rounds if name in r["events"]), None)
+            for name in ("首次背叛", "反击", "重新合作")}
+
+
 @app.get("/api/matches/{mid}/export")
 def export(mid: int):
+    """Only referee-generated facts about settled rounds may leave via Share."""
     with transaction() as db:
-        g = live.public(db,fetch(db,mid),export=True)
-    g["milestones"] = {name: next((r["number"] for r in g["rounds"] if name in r["events"]), None)
-                       for name in ["首次背叛", "反击", "重新合作"]}
+        game = fetch(db, mid)
+    share = {k: game[k] for k in ("mode", "limit", "initial", "survival_threshold", "winner")
+             if k in game}
+    share["rounds"] = [{k: r[k] for k in ("number", "actions", "delta", "balance", "events")}
+                       for r in game["rounds"]]
+    share["milestones"] = milestones(share["rounds"])
+    return JSONResponse(share, headers={"Content-Disposition": 'attachment; filename="DragonLab-share.json"'})
+
+
+@app.get("/api/matches/{mid}/archive")
+def archive(mid: int):
+    """Local-only detailed record, requested separately with the UI token."""
+    with transaction() as db:
+        g = live.public(db, fetch(db, mid), export=True)
+    g["milestones"] = milestones(g["rounds"])
     if g["mode"] == "offline":
         g["strategies"] = {p["strategy"]: STRATEGIES[p["strategy"]] for p in g["players"]}
-    return JSONResponse(observed(g), headers={"Content-Disposition": f'attachment; filename="DragonLab-{mid:04}.json"'})
+    else:
+        g["live"]["budget"] = {"match": g["live"]["budget"]["match"]}
+    record = observed(g)
+    if credentials.private_payload(record):
+        raise HTTPException(422, "记录可能含凭据或联系方式，已阻止下载。可改用分享版。")
+    return JSONResponse(record, headers={"Content-Disposition": f'attachment; filename="DragonLab-private-{mid:04}.json"'})
 
 
 # The optional workbench is excluded from the player distribution.

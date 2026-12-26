@@ -17,3 +17,24 @@ data/
 *.dpapi
 *.pem
 DragonLab-*.json
+
+# Local exports, browser captures and credentials
+*.har
+*.zip
+*.p12
+*.pfx
+*.local.json
+*.sqlite-*
+*.session
+exports/
+screenshots/
+replay*.json
+persona*.json
+materials*.json
+DragonLab-*.png
+DragonLab-*.webp
+*.private.json
+*.dpapi.*
+api-key
+龙巢入选清单*.json
+龙巢待核对草稿*.json

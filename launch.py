@@ -11,10 +11,12 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from threading import Thread
 
+import privacy
+
 ROOT = Path(__file__).resolve().parent
 STOP = ROOT / 'data' / 'stop.request'
 HOST, PORT = '127.0.0.1', 8731
-KEYS = ('OPENAI_API_KEY', 'DEEPSEEK_API_KEY')
+KEYS = tuple(privacy.KEYS.values())
 
 
 class LaunchError(Exception):
@@ -41,7 +43,7 @@ def running():
 
 def read_keys():
     values = {}
-    for name in KEYS:
+    for provider, name in privacy.KEYS.items():
         value = os.environ.get(name, '').strip()
         if not value:
             if not sys.stdin or not sys.stdin.isatty():
@@ -53,8 +55,9 @@ def read_keys():
                     value = getpass.getpass(f'{name}（输入不显示，回车确认）: ').strip()
                 except getpass.GetPassWarning:
                     raise LaunchError('无法隐藏输入。请从本机控制台启动。') from None
-        if not value or not value.isascii() or not value.isprintable() or ' ' in value:
-            raise LaunchError(f'{name} 为空或格式不正确，未切换服务。')
+        error = privacy.key_error(provider, value)
+        if error:
+            raise LaunchError(f'{name} 未通过校验。{error}')
         values[name] = value
     if values[KEYS[0]] == values[KEYS[1]]:
         raise LaunchError('两家服务商需要各自的密钥，未切换服务。')
@@ -67,7 +70,7 @@ def open_browser(live):
     # Windows ShellExecute may pass the calling process environment to the
     # default browser. Use a separate, sanitized process without changing the
     # server's own environment while requests are being handled.
-    clean = {k: v for k, v in os.environ.items() if k.upper() not in KEYS}
+    clean = privacy.child_environ()
     if live == 'home' and _open_window(url, clean):
         return
     subprocess.run([sys.executable, '-I', '-S', '-m', 'webbrowser', url],
@@ -77,7 +80,7 @@ def open_browser(live):
 def open_private(port=PORT):
     """Retry in a private window without deleting cookies or passing an OAuth URL to a process."""
     url = f'http://{HOST}:{int(port)}/?panel=access&private=1'
-    clean = {k: v for k, v in os.environ.items() if k.upper() not in KEYS}
+    clean = privacy.child_environ()
     return _open_window(url, clean, private=True)
 
 

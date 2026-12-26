@@ -131,6 +131,16 @@ def run():
         assert page.locator('.qualification').all_inner_texts()==['已达标']*2
         assert len(record['rounds'])==20
         print('Export:',record['milestones'],flush=True)
+        assert 'id' not in record and 'players' not in record
+        assert all('messages' not in row and 'decision_notes' not in row for row in record['rounds'])
+        shared=record
+        click('history')
+        page.once('dialog',lambda d:d.accept())
+        with page.expect_download() as private:
+            click('archive')
+        click('close')
+        record=json.loads(Path(private.value.path()).read_text(encoding='utf8'))
+        assert [r['balance'] for r in record['rounds']]==[r['balance'] for r in shared['rounds']]
         previous=[100,100]
         for r in record['rounds']:
             page.locator('#timeline button').nth(r['number']-1).click()

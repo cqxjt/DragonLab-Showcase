@@ -410,7 +410,9 @@ function showCost(){
 async function historyList(){
   halt(true);
   const all=await api('matches');
-  modal('比赛记录',`<p>选择任意一场恢复进度或回放。切换比赛自动暂停。</p>`+all.map(m=>`<button class="tile row" data-do="load" data-idx="${Number(m.id)}"><div class="detail">
+  modal('比赛记录',`<p>选择任意一场恢复进度或回放。切换比赛自动暂停。</p>
+    <button class="outline" data-do="archive">保存当前比赛的个人存档</button>
+    <p>含本局发言、人设、摘要、模型和费用明细，仅供自己保存。对外请使用「分享结果」。</p>`+all.map(m=>`<button class="tile row" data-do="load" data-idx="${Number(m.id)}"><div class="detail">
     <strong>#${pad(m.id)}　${esc(m.players[0].name)} vs ${esc(m.players[1].name)}</strong>
     <small>${esc(m.created.slice(0,16).replace('T',' '))} · ${m.mode==='live'?'真实模型 · '+yuan(m.api_cost_cny):m.sample?'示例':'离线'} · ${rulesLabel(m)}${m.used_personas?' · 使用过人设':''}</small>
     <small>已结算 ${Number(m.count)}/${Number(m.limit)} 回合　金币 ${esc(m.balance.join(' / '))} · ${m.winner?resultLabel(m):m.live?.busy?'请求中':m.live?.error?'异常暂停':m.live?.checkpoint?'试跑完成':m.pending?'待揭晓':'已暂停'}</small>
@@ -481,6 +483,16 @@ async function action(key,n){
     case 'events':events();break;
     case 'jump':jump(n);break;
     case 'event-jump':studio.toggle(false);jump(n);break;
+    case 'archive':{
+      const id=Number(g.id);
+      if(!window.confirm('个人存档含本局发言、人设、摘要和费用明细，可能包含隐私。确认仅保存到自己电脑？'))break;
+      const record=await api('matches/'+id+'/archive');
+      const url=URL.createObjectURL(new Blob([JSON.stringify(record)],{type:'application/json'}));
+      const a=document.createElement('a');
+      a.href=url;a.download='DragonLab-private-'+id+'.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      break;
+    }
     case 'export':{
       const a=document.createElement('a');a.href='/api/'+gamePath()+'/export';a.download='';a.click();break;
     }

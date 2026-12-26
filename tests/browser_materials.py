@@ -14,6 +14,83 @@ ROOT = Path(__file__).resolve().parents[1]
 URL = "http://127.0.0.1:18741"
 
 
+def share_checks(page, snapshot):
+    """Exercise only built-in art. No optional reference pack is required."""
+    from playwright.sync_api import expect
+    page.goto(URL + "/materials/")
+    saved = page.locator("#save")
+    expect(saved).to_have_attribute("data-state", "saved")
+    key = "jade"
+    button = lambda action: page.locator(f'dialog[open] [data-act="{action}"]').last
+    page.locator(f'#gallery [data-id="{key}"] .check').click()
+    page.locator("#finish").click()
+    page.locator(f'[data-role="{key}"]').select_option("脸部")
+    expect(saved).to_have_attribute("data-state", "saved")
+    with page.expect_download() as pick:
+        button("json").click()
+    assert json.loads(pick.value.path().read_bytes())["items"][0]["id"] == key
+    button("add-refs").click()
+    page.locator("#task-title").fill("新画稿")
+    prompt = page.locator("#prompt")
+    prompt.fill("仅参考动作")
+    expect(saved).to_have_attribute("data-state", "saved")
+    with page.expect_download() as download:
+        button("export-task").click()
+    with ZipFile(download.value.path()) as z:
+        manifest = z.read("manifest.json")
+        item = json.loads(manifest)["items"][0]
+        raw = z.read(item["file"])
+        assert item["id"] == key and item["digest"] == hashlib.sha256(raw).hexdigest()
+        assert item["source_digest"] != item["digest"] and b"caBX" not in raw
+    expect(page.locator("#creator .message")).to_contain_text("已导出")
+    button("clear-task").click()
+    button("close").click()
+    expect(saved).to_have_attribute("data-state", "saved")
+    page.locator("#add").click()
+    button("list-tab").click()
+    page.locator("#manifest-file").set_input_files({"name": "manifest.json", "mimeType": "application/json",
+                                                  "buffer": manifest})
+    button("read-list").click()
+    expect(prompt).to_have_value("仅参考动作")
+    expect(saved).to_have_attribute("data-state", "saved")
+
+    downloads = []
+    page.on("download", lambda dl: downloads.append(dl))
+    with page.expect_response("**/api/materials/draft") as private_draft:
+        prompt.fill("demo@example.invalid")
+    assert private_draft.value.status == 422
+    expect(saved).to_have_attribute("data-state", "failed")
+    assert "example.invalid" not in snapshot()["task"]["prompt"]
+    with page.expect_response("**/api/materials/check-share") as blocked:
+        button("copy").click()
+    assert blocked.value.status == 422
+    expect(page.locator("#creator .message")).to_contain_text("联系方式")
+    with page.expect_response("**/api/materials/draft") as draft_retry:
+        button("export-task").click()
+    assert draft_retry.value.status == 422
+    expect(page.locator("#creator .message")).to_contain_text("联系方式")
+    assert not downloads and len(snapshot()["history"]) == 1
+    prompt.fill("安全的创作说明")
+    expect(saved).to_have_attribute("data-state", "saved")
+    assert snapshot()["task"]["prompt"] == "安全的创作说明"
+
+    # Emulate a connection failure with a private draft still in the tab.
+    page.route("**/api/materials/draft", lambda r: r.abort())
+    prompt.fill("demo@example.invalid 仅本机保留")
+    expect(page.locator("#conflict")).to_be_visible()
+    for offline in (False, True):
+        if offline:
+            page.route("**/api/materials/check-share", lambda r: r.abort())
+        with page.expect_download() as backup:
+            page.locator('#conflict [data-act="rescue"]').click()
+        data = backup.value.path().read_bytes()
+        assert b"example.invalid" not in data
+        assert set(json.loads(data)["task"]) == {"refs"}
+        assert json.loads(data)["task"]["refs"][0]["id"] == key
+        expect(page.locator("#conflict .message")).to_contain_text("未写入名称和说明")
+    print("PASS: checked selection, image metadata, ZIP reimport, private prompt and offline draft")
+
+
 def exercise(tmp):
     from playwright.sync_api import expect, sync_playwright
     with sync_playwright() as pw:
@@ -63,6 +140,13 @@ def exercise(tmp):
             assert loc("dialog[open]").evaluate_all("ds=>ds.every(d=>d.scrollWidth<=d.clientWidth+1)")
         before = match()
         assert not snapshot()["library"] and not snapshot()["marks"]
+        if "--privacy-only" in sys.argv or not any(x["id"] == "x-gpt" for x in snapshot()["items"]):
+            share_checks(page, snapshot)
+            assert match() == before and not writes and not errors, (writes, errors)
+            print("Optional reference-pack tests not run.")
+            ctx.close()
+            browser.close()
+            return
         page.goto(URL + "/")
         click("#open-materials")
         frame = page.frame_locator("#materials-shell iframe")
@@ -348,6 +432,7 @@ def exercise(tmp):
 
 if __name__ == "__main__":
     if "--serve" in sys.argv:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         import browser_live
         browser_live.PORT=18741
         browser_live.serve(Path(sys.argv[-1]))
@@ -355,7 +440,9 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         env = {k: v for k, v in os.environ.items() if k.upper() not in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY")}
         env["DRAGONLAB_DB"] = str(Path(folder) / "test.db")
-        with subprocess.Popen([ROOT / ".venv/Scripts/python.exe", "-X","utf8",Path(__file__),"--serve",folder],
+        python = (sys.argv[sys.argv.index("--server-python") + 1] if "--server-python" in sys.argv
+                  else ROOT / ".venv/Scripts/python.exe")
+        with subprocess.Popen([python, "-I", "-B", "-X","utf8",Path(__file__),"--serve",folder],
                               env=env, cwd=ROOT) as server:
             try:
                 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

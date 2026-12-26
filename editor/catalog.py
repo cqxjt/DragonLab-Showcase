@@ -96,6 +96,29 @@ def inspect_image(data):
         raise HTTPException(422, "请选择一张完整的静态 PNG、JPEG 或 WebP 图片。") from None
 
 
+def share_png(data):
+    """Render a derivative. Never send the stored bytes as an error fallback."""
+    from PIL import Image, ImageOps
+    try:
+        with decode_slots, Image.open(BytesIO(data), formats=("PNG", "JPEG", "WEBP")) as image:
+            if (image.width * image.height > MAX_PIXELS or max(image.size) > 8192
+                    or getattr(image, "is_animated", False)):
+                raise ValueError
+            ImageOps.exif_transpose(image, in_place=True)
+            mode = "RGBA" if image.has_transparency_data else "RGB"
+            with image.convert(mode) as pixels:
+                pixels.info.clear()
+                if mode == "RGBA":
+                    # Fully transparent pixels may still store hidden RGB data.
+                    transparent = pixels.getchannel("A").point([255] + [0]*255)
+                    pixels.paste((0, 0, 0, 0), mask=transparent)
+                output = BytesIO()
+                pixels.save(output, "PNG", compress_level=3)
+                return output.getvalue(), pixels.size
+    except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):
+        raise HTTPException(422, "无法生成分享副本。请检查图片格式和尺寸。") from None
+
+
 def thumbnail(data):
     from PIL import Image, ImageOps
     digest = hashlib.sha256(data).digest()
@@ -106,6 +129,7 @@ def thumbnail(data):
     with decode_slots, Image.open(BytesIO(data)) as image:
         image.thumbnail((480, 480), Image.Resampling.LANCZOS)
         image = ImageOps.exif_transpose(image)
+        image.info.clear()
         output = BytesIO()
         image.save(output, "WEBP", quality=83, method=3)
     payload = output.getvalue()

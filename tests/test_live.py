@@ -17,7 +17,7 @@ import live
 import providers
 import credentials
 
-KEYS = {"OPENAI_API_KEY":"fake-openai-secret", "DEEPSEEK_API_KEY":"fake-deepseek-secret"}
+KEYS = {"OPENAI_API_KEY":"sk-proj-" + "fixture-a"*3, "DEEPSEEK_API_KEY":"sk-" + "fixture-b"*3}
 
 
 class LiveTest(unittest.TestCase):
@@ -70,7 +70,7 @@ class LiveTest(unittest.TestCase):
             g=self.go(i)
         self.assertTrue(g["live"]["checkpoint"])
         self.assertEqual(len(self.calls),8)
-        trial = self.client.get(self.path+"/export").json()
+        trial = self.client.get(self.path+"/archive").json()
         self.assertAlmostEqual(beta["trial_reserve_cny"], sum(r["reservation_cny"] for r in trial["requests"]))
         self.go(4,code=409)
         self.go(4,code=409,retry=True)
@@ -90,7 +90,7 @@ class LiveTest(unittest.TestCase):
             self.assertEqual(len(data["actions"]),index//4)
             self.assertEqual("messages" in data,phase=="act")
             self.assertFalse({"strategy","requests","error","players","interventions"} & set(data))
-        exported=self.client.get(self.path+"/export").json()
+        exported=self.client.get(self.path+"/archive").json()
         self.assertEqual(len(exported["requests"]),80)
         self.assertEqual(exported["requests"][0]["returned_model"],"returned-openai")
         self.assertEqual(exported["milestones"],{"首次背叛":None,"反击":None,"重新合作":None})
@@ -141,7 +141,7 @@ class LiveTest(unittest.TestCase):
         self.assertIn("无效秘密行动",g["live"]["error"])
         self.assertTrue(g["pending"])
         self.assertFalse(g["rounds"])
-        for url in [self.path,"/api/matches",self.path+"/export"]:
+        for url in [self.path,"/api/matches",self.path+"/export",self.path+"/archive"]:
             text=self.client.get(url).text
             self.assertNotIn('"D"',text)
             self.assertNotIn('"value"',text)

@@ -23,8 +23,8 @@ class Personas(unittest.TestCase):
         root=Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(app,"DB",root/"arena.sqlite3"))
         self.enterContext(patch.object(credentials,"vault",credentials.Vault(root/"test.dpapi")))
-        self.enterContext(patch.dict(os.environ,{"OPENAI_API_KEY":"fixture-mint-secret",
-                                                 "DEEPSEEK_API_KEY":"fixture-blue-secret"}))
+        self.enterContext(patch.dict(os.environ,{"OPENAI_API_KEY":"sk-proj-" + "fixture-mint"*2,
+                                                 "DEEPSEEK_API_KEY":"sk-" + "fixture-blue"*2}))
         self.client=self.enterContext(TestClient(app.app,base_url="http://127.0.0.1:8731",
                                                  headers={"X-DragonLab-Request":app.UI_TOKEN}))
         self.calls=[]
@@ -90,7 +90,7 @@ class Personas(unittest.TestCase):
             self.assertNotIn(other["bio"],str(body))
             self.assertEqual(json.loads(context["content"])["your_persona"]["设定"],mine["bio"])
         self.assertNotIn(A["bio"],self.client.get("/api/matches").text)
-        self.assertEqual(self.client.get(self.path+"/export").json()["persona_log"],g["persona_log"])
+        self.assertEqual(self.client.get(self.path+"/archive").json()["persona_log"],g["persona_log"])
 
     def test_change_after_talk_once_then_restore_and_fully_disable(self):
         self.create(True,personas=[B,None])
@@ -144,13 +144,13 @@ class Personas(unittest.TestCase):
 
     def test_validated_data_never_echoes_secrets(self):
         self.create()
-        for edit in (dict(bio="sk-"+"z"*25),dict(bio="fixture-mint-secret"),dict(title=" "),
+        for edit in (dict(bio="sk-"+"z"*25),dict(bio="sk-proj-" + "fixture-mint"*2),dict(title=" "),
                      dict(bio="a"*121),dict(risk=True),dict(cooperation=-1),dict(forgiveness=101),
                      dict(bio="test\u202e123"),dict(backend="arbitrary")):
             for path,data in (("/api/personas",{}),(self.path+"/personas",dict(scope="match"))):
                 r=self.client.post(path,json=dict(revision=0,cards=[{**A,**edit},B],**data))
                 self.assertEqual(r.status_code,422)
-                self.assertNotIn("fixture-mint-secret",r.text)
+                self.assertNotIn("sk-proj-" + "fixture-mint"*2,r.text)
                 self.assertNotIn("z"*25,r.text)
         self.post("/personas",0,422,cards=[A],scope="match")
         self.assertEqual(self.client.get(self.path).json()["revision"],0)
